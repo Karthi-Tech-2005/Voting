@@ -1,0 +1,65 @@
+# ===============================
+# Maven
+# ===============================
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# ===============================
+# VS Code
+# ===============================
+.vscode/
+
+# ===============================
+# IntelliJ IDEA
+# ===============================
+.idea/
+*.iml
+
+# ===============================
+# Eclipse
+# ===============================
+.settings/
+.project
+.classpath
+.factorypath
+
+# ===============================
+# NetBeans
+# ===============================
+/nbproject/private/
+/build/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+# ===============================
+# Logs
+# ===============================
+*.log
+
+# ===============================
+# OS Files
+# ===============================
+.DS_Store
+Thumbs.db
+
+# ===============================
+# Temporary Files
+# ===============================
+*.tmp
+*.temp
+
+# ===============================
+# Application Properties
+# (Don't upload your real DB password)
+# ===============================
+src/main/resources/application-local.properties
+
+# If your application.properties contains real credentials,
+# either remove the credentials before pushing or ignore it:
+# src/main/resources/application.properties
+
+# ===============================
+# Java
+# ===============================
+*.class

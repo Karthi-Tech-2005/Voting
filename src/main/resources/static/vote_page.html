@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Election 2026 - Vote Now</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(to right, #e0eafc, #cfdef3);
+      margin: 0;
+      padding: 0;
+    }
+
+    header {
+      background-color: #273c75;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+
+    .container {
+      max-width: 700px;
+      margin: 3rem auto;
+      background-color: #ffffffd9;
+      padding: 2rem;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      animation: fadeIn 0.5s ease;
+    }
+
+    h2 {
+      text-align: center;
+      color: #2f3640;
+      margin-bottom: 2rem;
+    }
+
+    .candidate-option {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      border: 1px solid #dcdde1;
+      border-radius: 10px;
+      transition: background 0.3s ease;
+      cursor: pointer;
+      background-color: #f7f9fa;
+    }
+
+    .candidate-option:hover {
+      background-color: #e1ecf4;
+    }
+
+    .candidate-option img {
+      border-radius: 8px;
+      height: 100px;
+      width: 80px;
+      object-fit: cover;
+      border: 1px solid #ccc;
+    }
+
+    .candidate-option input {
+      transform: scale(1.2);
+    }
+
+    button {
+      width: 100%;
+      padding: 0.9rem;
+      font-size: 1rem;
+      background: linear-gradient(135deg, #44bd32, #4cd137);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: linear-gradient(135deg, #4cd137, #44bd32);
+    }
+
+    .message {
+      margin-top: 1.5rem;
+      font-size: 1rem;
+      text-align: center;
+      font-weight: bold;
+    }
+
+    .disabled-message {
+      color: #e84118;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      .candidate-option {
+        flex-direction: column;
+        text-align: center;
+      }
+      .candidate-option img {
+        width: 100%;
+        height: auto;
+      }
+    }
+  </style>
+    <script>
+      // Send the server-managed login session cookie with API requests.
+      (function () {
+        const nativeFetchWithSession = window.fetch.bind(window);
+        const apiBase = window.location.origin;
+        window.fetch = async (input, init = {}) => {
+          const method = String(init.method || "GET").toUpperCase();
+          const options = { ...init, credentials: "include" };
+          const normalizedInput = typeof input === "string"
+            ? input.replace("http://localhost:8080", apiBase)
+            : input;
+          if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
+            const csrfResponse = await nativeFetchWithSession(`${apiBase}/api/csrf`, {
+              method: "GET", credentials: "include"
+            });
+            if (!csrfResponse.ok) throw new Error("Unable to obtain CSRF token.");
+            const csrf = await csrfResponse.json();
+            const headers = new Headers(init.headers || {});
+            headers.set(csrf.headerName || "X-XSRF-TOKEN", csrf.token);
+            options.headers = headers;
+          }
+          return nativeFetchWithSession(normalizedInput, options);
+        };
+      })();
+    </script>
+</head>
+<body>
+
+  <header>
+    <h1>Election 2026</h1>
+  </header>
+
+  <div class="container">
+    <h2>Vote for Your Preferred Candidate</h2>
+    <form id="voteForm">
+      <div id="candidateList"></div>
+      <button type="submit">🗳️ Submit Vote</button>
+      <div class="message" id="voteMessage"></div>
+    </form>
+  </div>
+
+  <script>
+
+async function verifyVoterSession() {
+    try {
+        const response = await fetch("http://localhost:8080/api/session");
+        if (!response.ok) throw new Error("No authenticated session");
+        const session = await response.json();
+        if (session.role !== "ROLE_VOTER") throw new Error("Voter login required");
+        await loadCandidates();
+    } catch (error) {
+        localStorage.removeItem("voterId");
+        alert("Please login with an approved voter account.");
+        window.location.replace("login.html");
+    }
+}
+
+async function loadCandidates(){
+
+    try{
+
+        const response =
+        await fetch("http://localhost:8080/api/candidates");
+
+        const candidates =
+        await response.json();
+
+        let html="";
+
+        candidates.forEach(candidate=>{
+
+            html+=`
+
+            <label class="candidate-option">
+
+                <img src="images/${candidate.photo}"
+                     alt="${candidate.candidateName}">
+
+                <input
+                    type="radio"
+                    name="candidate"
+                    value="${candidate.id}">
+
+                <div>
+
+                    <h3>${candidate.candidateName}</h3>
+
+                    <p>${candidate.partyName}</p>
+
+                    <img src="images/${candidate.symbol}"
+                         style="width:45px;height:45px;">
+
+                </div>
+
+            </label>
+
+            `;
+
+        });
+
+        document.getElementById("candidateList").innerHTML=html;
+
+    }catch(error){
+
+        console.log(error);
+
+        document.getElementById("voteMessage").innerHTML=
+        "Unable to load candidates.";
+
+    }
+
+}
+
+verifyVoterSession();
+
+document.getElementById("voteForm").addEventListener("submit",async function(e){
+
+    e.preventDefault();
+
+    const selected=
+    document.querySelector('input[name="candidate"]:checked');
+
+    const message=
+    document.getElementById("voteMessage");
+
+    if(!selected){
+
+        message.style.color="red";
+
+        message.innerHTML="Please select a candidate.";
+
+        return;
+
+    }
+
+    const vote={
+        candidateId:Number(selected.value)
+    };
+
+    try{
+
+        const response=await fetch(
+
+        "http://localhost:8080/api/vote",
+
+        {
+
+            method:"POST",
+
+            headers:{
+
+                "Content-Type":"application/json"
+
+            },
+
+            body:JSON.stringify(vote)
+
+        });
+
+        const result=await response.text();
+
+        if(result==="Vote Cast Successfully"){
+
+            message.style.color="green";
+            message.setAttribute("role", "status");
+            message.setAttribute("aria-live", "polite");
+            message.textContent = "✅ Your vote has been recorded successfully. Redirecting to the home page...";
+
+            // Prevent another click while the successful submission is being redirected.
+            const submitButton = document.querySelector('#voteForm button[type="submit"]');
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.textContent = "Vote submitted";
+            }
+
+            // The backend enforces one vote per voter; return to home after confirmation.
+            sessionStorage.setItem("voteSuccessNotice", "Your vote was recorded successfully. Thank you for participating.");
+            setTimeout(() => window.location.replace("home.html"), 1200);
+
+        }else{
+            message.style.color="red";
+            message.textContent=result;
+        }
+
+    }catch(error){
+        message.style.color="red";
+        message.textContent="Unable to submit your vote. Please check your connection and try again.";
+
+    }
+
+});
+
+</script>
+</body>
+</html>

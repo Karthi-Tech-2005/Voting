@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>Election Result | Online Voting System</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+
+}
+
+body{
+
+background:linear-gradient(135deg,#0f172a,#1e3a8a,#2563eb);
+
+min-height:100vh;
+
+}
+
+header{
+
+background:#1e293b;
+
+color:white;
+
+padding:25px;
+
+text-align:center;
+
+box-shadow:0 5px 15px rgba(0,0,0,.3);
+
+}
+
+header h1{
+
+font-size:35px;
+
+}
+
+header p{
+
+margin-top:8px;
+
+font-size:18px;
+
+color:#cbd5e1;
+
+}
+
+.container{
+
+width:90%;
+
+max-width:1000px;
+
+margin:40px auto;
+
+background:white;
+
+padding:35px;
+
+border-radius:18px;
+
+box-shadow:0 10px 25px rgba(0,0,0,.2);
+
+}
+
+.container h2{
+
+text-align:center;
+
+margin-bottom:30px;
+
+color:#1e3a8a;
+
+font-size:32px;
+
+}
+
+.candidate{
+
+display:flex;
+
+align-items:center;
+
+justify-content:space-between;
+
+padding:20px;
+
+margin-bottom:25px;
+
+border-radius:15px;
+
+background:#f8fafc;
+
+box-shadow:0 5px 15px rgba(0,0,0,.08);
+
+transition:.3s;
+
+}
+
+.candidate:hover{
+
+transform:translateY(-5px);
+
+}
+
+.left{
+
+display:flex;
+
+align-items:center;
+
+gap:20px;
+
+}
+
+.photo{
+
+width:100px;
+
+height:120px;
+
+border-radius:10px;
+
+object-fit:cover;
+
+border:2px solid #2563eb;
+
+}
+
+.symbol{
+
+width:45px;
+
+margin-top:8px;
+
+}
+
+.info h3{
+
+font-size:25px;
+
+color:#0f172a;
+
+}
+
+.info p{
+
+font-size:18px;
+
+color:#64748b;
+
+margin-top:8px;
+
+}
+
+.right{
+
+width:45%;
+
+}
+
+.progressBar{
+
+width:100%;
+
+height:30px;
+
+background:#dbeafe;
+
+border-radius:30px;
+
+overflow:hidden;
+
+margin-top:10px;
+
+}
+
+.progress{
+
+height:100%;
+
+width:0%;
+
+background:linear-gradient(90deg,#22c55e,#16a34a);
+
+color:white;
+
+font-weight:bold;
+
+text-align:center;
+
+line-height:30px;
+
+transition:1.5s;
+
+}
+
+.winner{
+
+background:linear-gradient(90deg,#f59e0b,#facc15);
+
+color:black;
+
+}
+
+.vote{
+
+font-size:18px;
+
+margin-top:10px;
+
+font-weight:bold;
+
+}
+
+.footer{
+
+text-align:center;
+
+margin:40px;
+
+}
+
+.backBtn{
+
+background:#2563eb;
+
+color:white;
+
+border:none;
+
+padding:15px 35px;
+
+border-radius:10px;
+
+font-size:18px;
+
+cursor:pointer;
+
+}
+
+.backBtn:hover{
+
+background:#1d4ed8;
+
+}
+
+@media(max-width:768px){
+
+.candidate{
+
+flex-direction:column;
+
+text-align:center;
+
+}
+
+.left{
+
+flex-direction:column;
+
+}
+
+.right{
+
+width:100%;
+
+margin-top:20px;
+
+}
+
+}
+
+</style>
+
+    <script>
+      // Send the server-managed login session cookie with API requests.
+      (function () {
+        const nativeFetchWithSession = window.fetch.bind(window);
+        const apiBase = window.location.origin;
+        window.fetch = async (input, init = {}) => {
+          const method = String(init.method || "GET").toUpperCase();
+          const options = { ...init, credentials: "include" };
+          const normalizedInput = typeof input === "string"
+            ? input.replace("http://localhost:8080", apiBase)
+            : input;
+          if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
+            const csrfResponse = await nativeFetchWithSession(`${apiBase}/api/csrf`, {
+              method: "GET", credentials: "include"
+            });
+            if (!csrfResponse.ok) throw new Error("Unable to obtain CSRF token.");
+            const csrf = await csrfResponse.json();
+            const headers = new Headers(init.headers || {});
+            headers.set(csrf.headerName || "X-XSRF-TOKEN", csrf.token);
+            options.headers = headers;
+          }
+          return nativeFetchWithSession(normalizedInput, options);
+        };
+      })();
+    </script>
+</head>
+
+<body>
+
+<header>
+
+<h1>
+
+🗳 Election Result
+
+</h1>
+
+<p>
+
+Online Voting System
+
+</p>
+
+</header>
+
+<div class="container">
+
+<h2>
+
+📊 Final Result
+
+</h2>
+
+<div id="resultContainer">
+
+</div>
+
+</div>
+
+<div class="footer">
+
+</div>
+
+<script>
+
+// Check Login
+if (localStorage.getItem("voterId") == null &&
+    localStorage.getItem("admin") == null) {
+
+    alert("Please Login First");
+
+    window.location.href = "login.html";
+
+}
+
+// Load Results
+async function loadResults() {
+
+    try {
+
+        const response =
+        await fetch("http://localhost:8080/api/results");
+
+        const results =
+        await response.json();
+
+        const container =
+        document.getElementById("resultContainer");
+
+        container.innerHTML = "";
+
+        // Find Winner
+        let maxVotes = 0;
+
+        results.forEach(candidate => {
+
+            if(candidate.totalVotes > maxVotes){
+
+                maxVotes = candidate.totalVotes;
+
+            }
+
+        });
+
+        // Display Candidates
+        results.forEach(candidate => {
+
+            const isWinner =
+            candidate.totalVotes == maxVotes;
+
+            container.innerHTML += `
+
+            <div class="candidate">
+
+                <div class="left">
+
+                    <img
+                    class="photo"
+                    src="images/${candidate.photo}"
+                    onerror="this.src='images/default-user.png'">
+
+                    <div class="info">
+
+                        <h3>
+
+                        ${candidate.candidateName}
+
+                        </h3>
+
+                        <p>
+
+                        ${candidate.partyName}
+
+                        </p>
+
+                        <img
+                        class="symbol"
+                        src="images/${candidate.symbol}"
+                        onerror="this.src='images/default.png'">
+
+                    </div>
+
+                </div>
+
+                <div class="right">
+
+                    <div class="vote">
+
+                        Total Votes :
+                        ${candidate.totalVotes}
+
+                    </div>
+
+                    <div class="progressBar">
+
+                        <div
+                        id="bar${candidate.id}"
+                        class="progress ${isWinner?'winner':''}">
+
+                        0%
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            `;
+
+        });
+
+        // Animate Progress Bars
+        results.forEach(candidate=>{
+
+            animateProgress(
+
+                "bar"+candidate.id,
+
+                candidate.percentage
+
+            );
+
+        });
+
+    } catch(error){
+
+        console.log(error);
+
+        document.getElementById("resultContainer").innerHTML =
+
+        "<h2 style='color:red;text-align:center;'>Unable to Load Results</h2>";
+
+    }
+
+}
+// -------------------- Progress Animation --------------------
+
+function animateProgress(id, percent){
+
+    const bar = document.getElementById(id);
+
+    let value = 0;
+
+    const target = Math.round(percent);
+
+    const timer = setInterval(function(){
+
+        value++;
+
+        bar.style.width = value + "%";
+
+        bar.innerHTML = value + "%";
+
+        if(value >= target){
+
+            clearInterval(timer);
+
+            bar.innerHTML = percent.toFixed(2) + "%";
+
+        }
+
+    },20);
+
+}
+
+// -------------------- Auto Refresh --------------------
+
+setInterval(function(){
+
+    loadResults();
+
+},10000);
+
+// -------------------- Load Results --------------------
+
+loadResults();
+
+</script>
+</body>
+
+</html>

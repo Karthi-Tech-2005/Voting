@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Voting Status | Online Voting System</title>
+  <style>
+    *{box-sizing:border-box} body{margin:0;min-height:100vh;font-family:Inter,"Segoe UI",Arial,sans-serif;background:#f1f5f9;color:#172554;display:flex;flex-direction:column}
+    header{background:#102d50;color:#fff;padding:20px 5%;font-weight:800;letter-spacing:.04em}
+    main{width:min(620px,92%);margin:64px auto;background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:36px;box-shadow:0 16px 40px rgba(15,23,42,.08);text-align:center}
+    .icon{width:66px;height:66px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:#eff6ff;font-size:30px}
+    h1{font-size:26px;margin:0 0 12px} p{color:#64748b;line-height:1.7;margin:0 0 22px}
+    .status{display:inline-block;border-radius:999px;padding:8px 14px;font-weight:700;background:#fffbeb;color:#b45309;margin-bottom:18px}
+    .status.done{background:#ecfdf5;color:#047857}
+    a{display:inline-block;text-decoration:none;background:#173f6b;color:#fff;padding:12px 20px;border-radius:10px;font-weight:700;margin:5px}
+    a.secondary{background:#e2e8f0;color:#17365d}
+    @media(max-width:520px){main{padding:26px 20px;margin:32px auto}h1{font-size:22px}}
+  </style>
+  <script>
+    (function(){
+      const nativeFetch=window.fetch.bind(window);
+      const apiBase=window.location.origin;
+      window.fetch=async(input,init={})=>{
+        const method=String(init.method||"GET").toUpperCase();
+        const options={...init,credentials:"include"};
+        const target=typeof input==="string"?input.replace("http://localhost:8080",apiBase):input;
+        if(!["GET","HEAD","OPTIONS"].includes(method)){
+          const csrfResponse=await nativeFetch(`${apiBase}/api/csrf`,{credentials:"include"});
+          if(!csrfResponse.ok)throw new Error("Unable to obtain CSRF token");
+          const csrf=await csrfResponse.json();const headers=new Headers(init.headers||{});
+          headers.set(csrf.headerName||"X-XSRF-TOKEN",csrf.token);options.headers=headers;
+        }
+        return nativeFetch(target,options);
+      };
+    })();
+  </script>
+</head>
+<body>
+  <header>🗳 ONLINE VOTING SYSTEM</header>
+  <main>
+    <div class="icon" aria-hidden="true">🗳️</div>
+    <h1>My Voting Status</h1>
+    <div id="status" class="status">Checking your account…</div>
+    <p id="message" role="status" aria-live="polite">Your participation status is retrieved securely from your signed-in session.</p>
+    <a id="voteLink" href="vote_page.html">Go to voting</a>
+    <a class="secondary" href="home.html">Back to home</a>
+  </main>
+  <script>
+    async function loadStatus(){
+      const status=document.getElementById("status");
+      const message=document.getElementById("message");
+      const voteLink=document.getElementById("voteLink");
+      try{
+        const sessionResponse=await fetch("/api/session");
+        if(!sessionResponse.ok)throw new Error("Please sign in first.");
+        const session=await sessionResponse.json();
+        if(session.role!=="ROLE_VOTER")throw new Error("A voter account is required.");
+        const response=await fetch("/api/vote/status");
+        if(!response.ok)throw new Error("Unable to retrieve voting status.");
+        const result=await response.json();
+        status.textContent=result.hasVoted?"Vote recorded":"Not yet voted";
+        status.className="status "+(result.hasVoted?"done":"");
+        message.textContent=result.hasVoted?"Your participation has been recorded. For ballot privacy, this page does not display which candidate was selected.":"No vote has been recorded for your account. You may participate while the election is open.";
+        if(result.hasVoted)voteLink.hidden=true;
+      }catch(error){
+        status.textContent="Sign-in required";status.className="status";message.textContent=error.message;voteLink.hidden=true;
+        window.setTimeout(()=>window.location.replace("login.html"),1200);
+      }
+    }
+    loadStatus();
+  </script>
+</body>
+</html>

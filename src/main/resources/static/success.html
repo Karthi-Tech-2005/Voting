@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Message Sent</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #e3f2fd;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .message-box {
+      background: white;
+      padding: 40px 30px;
+      border-radius: 10px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .message-box h2 {
+      color: #0d47a1;
+    }
+
+    .message-box p {
+      color: #333;
+    }
+
+    a {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 10px 20px;
+      background: #0d47a1;
+      color: white;
+      text-decoration: none;
+      border-radius: 5px;
+    }
+
+    a:hover {
+      background: #1565c0;
+    }
+  </style>
+    <script>
+      // Send the server-managed login session cookie with API requests.
+      (function () {
+        const nativeFetchWithSession = window.fetch.bind(window);
+        const apiBase = window.location.origin;
+        window.fetch = async (input, init = {}) => {
+          const method = String(init.method || "GET").toUpperCase();
+          const options = { ...init, credentials: "include" };
+          const normalizedInput = typeof input === "string"
+            ? input.replace("http://localhost:8080", apiBase)
+            : input;
+          if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
+            const csrfResponse = await nativeFetchWithSession(`${apiBase}/api/csrf`, {
+              method: "GET", credentials: "include"
+            });
+            if (!csrfResponse.ok) throw new Error("Unable to obtain CSRF token.");
+            const csrf = await csrfResponse.json();
+            const headers = new Headers(init.headers || {});
+            headers.set(csrf.headerName || "X-XSRF-TOKEN", csrf.token);
+            options.headers = headers;
+          }
+          return nativeFetchWithSession(normalizedInput, options);
+        };
+      })();
+    </script>
+</head>
+<body>
+
+  <div class="message-box">
+    <h2>✅ Message Sent Successfully!</h2>
+    <p>Thank you for contacting us. We will get back to you soon.</p>
+    <a href="home.html">Back to Home Page</a>
+  </div>
+</body>
+</html>

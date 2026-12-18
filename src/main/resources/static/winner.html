@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Election Winner | Online Voting System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --gold: #ffd166;
+            --gold-light: #fff1b8;
+            --purple: #241044;
+            --pink: #a855f7;
+            --white: #ffffff;
+        }
+
+        body {
+            min-height: 100vh;
+            padding: 30px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            font-family: "Segoe UI", Arial, sans-serif;
+            color: white;
+            background:
+                radial-gradient(circle at 15% 20%, #6424a8, transparent 35%),
+                radial-gradient(circle at 85% 80%, #9d367f, transparent 35%),
+                linear-gradient(135deg, #10051f, #241044, #10051f);
+        }
+
+        .stars {
+            position: fixed;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .star {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--gold-light);
+            border-radius: 50%;
+            box-shadow: 0 0 12px var(--gold);
+            animation: twinkle 2s infinite alternate;
+        }
+
+        @keyframes twinkle {
+            from {
+                opacity: .2;
+                transform: scale(.6);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1.5);
+            }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 650px;
+            text-align: center;
+            animation: appear .7s ease both;
+        }
+
+        @keyframes appear {
+            from {
+                opacity: 0;
+                transform: translateY(25px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .top-label {
+            display: inline-block;
+            padding: 9px 17px;
+            margin-bottom: 18px;
+            border: 1px solid #ffd16688;
+            border-radius: 30px;
+            background: #ffd16615;
+            color: var(--gold-light);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+        }
+
+        h1 {
+            font-size: clamp(32px, 7vw, 54px);
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: var(--gold);
+            text-shadow: 0 0 22px #ffd16688;
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            from {
+                text-shadow: 0 0 12px #ffd16655;
+            }
+
+            to {
+                text-shadow: 0 0 30px #ffd166cc;
+            }
+        }
+
+        .trophy {
+            display: block;
+            font-size: 78px;
+            margin: 12px 0 22px;
+            filter: drop-shadow(0 0 20px #ffd16688);
+            animation: float 2.5s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(-4deg);
+            }
+
+            50% {
+                transform: translateY(-12px) rotate(4deg);
+            }
+        }
+
+        .box {
+            padding: 35px 25px;
+            border: 1px solid #ffd16688;
+            border-radius: 26px;
+            background: linear-gradient(145deg, #ffffff20, #ffffff08);
+            backdrop-filter: blur(15px);
+            box-shadow: 0 25px 80px #0005, 0 0 35px #a855f733;
+        }
+
+        .winner-photo {
+            display: block;
+            width: 180px;
+            height: 200px;
+            margin: 18px auto 22px;
+            object-fit: cover;
+            border: 4px solid var(--gold);
+            border-radius: 20px;
+            box-shadow: 0 0 0 8px #ffd16620, 0 12px 30px #0005;
+            animation: photoReveal .8s ease both;
+        }
+
+        @keyframes photoReveal {
+            from {
+                opacity: 0;
+                transform: scale(.75);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        #candidateName {
+            margin-bottom: 12px;
+            font-size: clamp(25px, 5vw, 36px);
+            overflow-wrap: anywhere;
+        }
+
+        .party-badge {
+            display: inline-block;
+            margin: 8px 0 18px;
+            padding: 10px 18px;
+            border: 1px solid #ffd16666;
+            border-radius: 25px;
+            background: #ffd16618;
+            color: var(--gold-light);
+            font-weight: 700;
+        }
+
+        .symbol {
+            display: block;
+            width: 85px;
+            height: 85px;
+            margin: 5px auto 20px;
+            padding: 7px;
+            object-fit: contain;
+            border-radius: 14px;
+            background: white;
+        }
+
+        .winner-badge {
+            margin-top: 12px;
+            color: var(--gold-light);
+            font-size: 19px;
+            font-weight: 800;
+            line-height: 1.6;
+        }
+
+        .subtitle {
+            margin-top: 12px;
+            color: #ffffffbb;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        #message {
+            padding: 18px;
+            border-radius: 12px;
+            background: #ffffff0c;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        #message.error {
+            color: #ffd1d1;
+            border: 1px solid #ff777766;
+        }
+
+        #message.info {
+            color: var(--gold-light);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .home-btn,
+        .retry-btn {
+            display: inline-block;
+            margin-top: 22px;
+            padding: 13px 23px;
+            border: none;
+            border-radius: 28px;
+            background: linear-gradient(135deg, #fff0a6, #ffd166);
+            color: #241044;
+            font-size: 14px;
+            font-weight: 800;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform .2s, box-shadow .2s;
+        }
+
+        .home-btn:hover,
+        .retry-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px #ffd16644;
+        }
+
+        .retry-btn {
+            margin-left: 8px;
+        }
+
+        footer {
+            margin-top: 24px;
+            color: #ffffff88;
+            font-size: 12px;
+            line-height: 1.7;
+        }
+
+        .confetti {
+            position: fixed;
+            top: -15px;
+            z-index: 10;
+            width: 9px;
+            height: 14px;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(110vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .box {
+                padding: 26px 17px;
+            }
+
+            .trophy {
+                font-size: 65px;
+            }
+
+            h1 {
+                letter-spacing: 1px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="stars" id="stars" aria-hidden="true"></div>
+
+    <main class="container">
+        <div class="top-label">✦ OFFICIAL ELECTION RESULTS ✦</div>
+        <h1>THE WINNER</h1>
+        <span class="trophy" aria-hidden="true">🏆</span>
+
+        <section class="box" aria-live="polite">
+
+            <div id="winnerContent" class="hidden">
+                <div class="top-label">🎉 CONGRATULATIONS 🎉</div>
+
+                <img id="candidatePhoto" class="winner-photo hidden" alt="Winning candidate photo">
+
+                <h2 id="candidateName"></h2>
+
+                <div class="party-badge">
+                    🏛️ <span id="partyName"></span>
+                </div>
+
+                <img id="candidateSymbol" class="symbol hidden" alt="Party flag or election symbol">
+
+                <div class="winner-badge">
+                    🏆 WINNER OF ELECTION 2026 🏆
+                </div>
+
+                <p class="subtitle">
+                    Thank you to everyone who participated in the election.
+                </p>
+            </div>
+
+            <div id="message" class="info">
+                ✨ Loading election results...
+            </div>
+
+            <button id="retryButton" class="retry-btn hidden" type="button">
+                ↻ Try Again
+            </button>
+        </section>
+
+        <footer>
+            ONLINE VOTING SYSTEM<br>
+            Transparent voting · Trusted results
+        </footer>
+    </main>
+
+    <script>
+        // Background stars
+        const starsContainer = document.getElementById("stars");
+
+        for (let i = 0; i < 65; i++) {
+            const star = document.createElement("span");
+            star.className = "star";
+            star.style.left = Math.random() * 100 + "%";
+            star.style.top = Math.random() * 100 + "%";
+            star.style.animationDelay = Math.random() * 3 + "s";
+            star.style.animationDuration = (1.5 + Math.random() * 2.5) + "s";
+            starsContainer.appendChild(star);
+        }
+
+        // Backend address: supports localhost and 127.0.0.1 frontends.
+        const apiBase = window.location.origin;
+
+        // Fetch API while including the session cookie and CSRF token on writes.
+        async function apiFetch(path, options = {}) {
+            const method = String(options.method || "GET").toUpperCase();
+            const headers = new Headers(options.headers || []);
+
+            const config = {
+                ...options,
+                method,
+                headers,
+                credentials: "include"
+            };
+
+            if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
+                const csrfResponse = await fetch(`${apiBase}/api/csrf`, {
+                    method: "GET",
+                    credentials: "include"
+                });
+
+                if (!csrfResponse.ok) {
+                    throw new Error("Unable to obtain the security token.");
+                }
+
+                const csrf = await csrfResponse.json();
+                headers.set(csrf.headerName || "X-XSRF-TOKEN", csrf.token);
+            }
+
+            return fetch(`${apiBase}${path}`, config);
+        }
+
+        // Safely parse JSON, including empty API responses.
+        async function readJsonResponse(response, label) {
+            const text = await response.text();
+
+            if (response.status === 204 || response.status === 404) {
+                return null;
+            }
+
+            if (!response.ok) {
+                throw new Error(`${label} failed with HTTP ${response.status}.`);
+            }
+
+            if (!text.trim()) {
+                return null;
+            }
+
+            try {
+                return JSON.parse(text);
+            } catch {
+                throw new Error(`${label} returned invalid JSON.`);
+            }
+        }
+
+        function showMessage(text, isError = false) {
+            const message = document.getElementById("message");
+            message.textContent = text;
+            message.className = isError ? "error" : "info";
+            message.classList.remove("hidden");
+            document.getElementById("winnerContent").classList.add("hidden");
+        }
+
+        function setImage(id, fileName, altText) {
+            const img = document.getElementById(id);
+
+            img.classList.add("hidden");
+            img.removeAttribute("src");
+
+            if (typeof fileName !== "string" || !fileName.trim()) {
+                return;
+            }
+
+            // The existing frontend uses images/<filename>.
+            const safeName = fileName.split(/[\\/]/).pop();
+
+            if (!safeName) return;
+
+            img.alt = altText;
+            img.onerror = () => {
+                img.classList.add("hidden");
+                img.removeAttribute("src");
+            };
+
+            img.src = "images/" + encodeURIComponent(safeName);
+            img.classList.remove("hidden");
+        }
+
+        function launchConfetti() {
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+                return;
+            }
+
+            const colors = ["#ffd166", "#a855f7", "#ffffff", "#ff70a6", "#70e1f5"];
+
+            for (let i = 0; i < 75; i++) {
+                const piece = document.createElement("span");
+                piece.className = "confetti";
+                piece.style.left = Math.random() * 100 + "vw";
+                piece.style.backgroundColor =
+                    colors[Math.floor(Math.random() * colors.length)];
+                piece.style.animationDuration = (2.5 + Math.random() * 3) + "s";
+                piece.style.animationDelay = Math.random() + "s";
+                document.body.appendChild(piece);
+
+                piece.addEventListener("animationend", () => piece.remove(), {
+                    once: true
+                });
+            }
+        }
+
+        // Main winner loading logic
+        async function loadWinner() {
+            const retryButton = document.getElementById("retryButton");
+            retryButton.classList.add("hidden");
+
+            showMessage("✨ Loading election results...");
+
+            try {
+                // Step 1: Get the announced winner.
+                const winnerResponse = await apiFetch("/api/winner");
+                const winner = await readJsonResponse(winnerResponse, "Winner API");
+
+                // Empty/204/404 means no announced winner, assuming this is
+                // how your backend represents an unannounced winner.
+                if (!winner) {
+                    showMessage("🏆 Winner has not been announced yet.");
+                    return;
+                }
+
+                const candidateId = winner.candidateId ?? winner.candidate_id;
+
+                if (candidateId === undefined || candidateId === null ||
+                    candidateId === "") {
+                    showMessage("🏆 Winner has not been announced yet.");
+                    return;
+                }
+
+                // Step 2: Get the candidate details.
+                const candidateResponse = await apiFetch(
+                    "/api/candidate/" + encodeURIComponent(candidateId)
+                );
+
+                const candidate = await readJsonResponse(
+                    candidateResponse,
+                    "Candidate API"
+                );
+
+                if (!candidate) {
+                    showMessage("Winning candidate details are not available.", true);
+                    retryButton.classList.remove("hidden");
+                    return;
+                }
+
+                // Step 3: Fill the page.
+                document.getElementById("candidateName").textContent =
+                    candidate.candidateName || "Winning Candidate";
+
+                document.getElementById("partyName").textContent =
+                    candidate.partyName || "Party name unavailable";
+
+                setImage(
+                    "candidatePhoto",
+                    candidate.photo,
+                    "Winning candidate photo"
+                );
+
+                // Uses the candidate.symbol field from your existing API.
+                // If your backend stores a separate party flag field, change
+                // candidate.symbol to that actual field name.
+                setImage(
+                    "candidateSymbol",
+                    candidate.symbol,
+                    "Party flag or election symbol"
+                );
+
+                document.getElementById("winnerContent").classList.remove("hidden");
+                document.getElementById("message").classList.add("hidden");
+
+                launchConfetti();
+
+            } catch (error) {
+                console.error("Winner page error:", error);
+
+                showMessage(
+                    "Unable to load election results. Check the backend and try again.",
+                    true
+                );
+
+                retryButton.classList.remove("hidden");
+            }
+        }
+
+        document.getElementById("retryButton")
+            .addEventListener("click", loadWinner);
+
+        loadWinner();
+    </script>
+</body>
+
+</html>

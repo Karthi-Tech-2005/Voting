@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <title>Online Voting System</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    * {
+      margin: 0;
+
+      padding: 0;
+
+      box-sizing: border-box;
+
+      font-family: "Poppins", sans-serif;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: linear-gradient(135deg, #081b4b, #163f9b, #2458d3);
+
+      min-height: 100vh;
+
+      color: white;
+
+      overflow-x: hidden;
+    }
+
+    /*======================
+HEADER
+======================*/
+
+    header {
+      position: fixed;
+
+      top: 0;
+
+      left: 0;
+
+      width: 100%;
+
+      padding: 20px 70px;
+
+      display: flex;
+
+      justify-content: space-between;
+
+      align-items: center;
+
+      background: rgba(255, 255, 255, 0.08);
+
+      backdrop-filter: blur(15px);
+
+      box-shadow: 0 5px 20px rgba(0, 0, 0, 0.25);
+
+      z-index: 1000;
+    }
+
+    .logo {
+      font-size: 34px;
+
+      font-weight: 700;
+    }
+
+    .logo span {
+      color: #ffd700;
+    }
+
+    nav {
+      display: flex;
+
+      gap: 25px;
+    }
+
+    nav a {
+      text-decoration: none;
+
+      color: white;
+
+      font-size: 18px;
+
+      font-weight: 500;
+
+      padding: 10px 18px;
+
+      border-radius: 10px;
+
+      transition: 0.4s;
+    }
+
+    nav a:hover {
+      background: #ffd700;
+
+      color: #111;
+
+      transform: translateY(-3px);
+    }
+
+    /*======================
+HERO
+======================*/
+
+    .hero {
+      display: flex;
+
+      justify-content: space-between;
+
+      align-items: center;
+
+      padding: 160px 80px 80px;
+
+      gap: 50px;
+    }
+
+    .left {
+      flex: 1;
+
+      animation: leftMove 1s;
+    }
+
+    .left h1 {
+      font-size: 65px;
+
+      line-height: 80px;
+
+      margin-bottom: 20px;
+    }
+
+    .left span {
+      color: #ffd700;
+    }
+
+    .left p {
+      font-size: 22px;
+
+      opacity: 0.95;
+
+      margin-bottom: 25px;
+    }
+
+    #welcomeUser {
+      font-size: 30px;
+
+      font-weight: 600;
+
+      color: #ffd700;
+
+      margin-bottom: 40px;
+    }
+
+    .buttons {
+      display: flex;
+
+      flex-wrap: wrap;
+
+      gap: 20px;
+    }
+
+    .buttons a {
+      text-decoration: none;
+
+      color: white;
+
+      padding: 18px 35px;
+
+      border-radius: 15px;
+
+      font-size: 18px;
+
+      font-weight: 600;
+
+      transition: 0.4s;
+    }
+
+    .vote {
+      background: #16a34a;
+    }
+
+    .result {
+      background: #2563eb;
+    }
+
+    .winner {
+      background: #f59e0b;
+    }
+
+    .myvote {
+      background: #9333ea;
+    }
+
+    .buttons a:hover {
+      transform: translateY(-8px);
+
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    /*======================
+RIGHT IMAGE
+======================*/
+
+    .right {
+      flex: 1;
+
+      text-align: center;
+
+      animation: rightMove 1s;
+    }
+
+    .right img {
+      width: 100%;
+
+      max-width: 520px;
+
+      border-radius: 25px;
+
+      opacity: 0.92;
+
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+
+      transition: 0.5s;
+    }
+
+    .right img:hover {
+      transform: scale(1.05);
+    }
+
+    /*======================
+ANIMATION
+======================*/
+
+    @keyframes leftMove {
+      from {
+        opacity: 0;
+
+        transform: translateX(-80px);
+      }
+
+      to {
+        opacity: 1;
+
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes rightMove {
+      from {
+        opacity: 0;
+
+        transform: translateX(80px);
+      }
+
+      to {
+        opacity: 1;
+
+        transform: translateX(0);
+      }
+    }
+
+    /*======================
+FEATURES SECTION
+======================*/
+
+    .features {
+      padding: 70px 80px;
+    }
+
+    .features h2 {
+      text-align: center;
+
+      font-size: 45px;
+
+      margin-bottom: 50px;
+
+      color: #fff;
+    }
+
+    .feature-grid {
+      display: grid;
+
+      grid-template-columns: repeat(4, 1fr);
+
+      gap: 30px;
+    }
+
+    .feature-card {
+      background: rgba(255, 255, 255, 0.12);
+
+      backdrop-filter: blur(15px);
+
+      border-radius: 20px;
+
+      padding: 30px;
+
+      text-align: center;
+
+      transition: 0.4s;
+
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .feature-card:hover {
+      transform: translateY(-10px);
+
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .feature-card img {
+      width: 70px;
+
+      margin-bottom: 20px;
+    }
+
+    .feature-card h3 {
+      margin-bottom: 15px;
+
+      font-size: 24px;
+    }
+
+    .feature-card p {
+      font-size: 17px;
+
+      line-height: 28px;
+    }
+
+    /*======================
+FOOTER
+======================*/
+
+    footer {
+      background: #05103a;
+
+      padding: 30px;
+
+      text-align: center;
+
+      margin-top: 60px;
+    }
+
+    footer h3 {
+      font-size: 28px;
+
+      margin-bottom: 10px;
+    }
+
+    footer p {
+      font-size: 16px;
+
+      opacity: 0.8;
+    }
+
+    /*======================
+RESPONSIVE
+======================*/
+
+    @media (max-width: 991px) {
+      .hero {
+        flex-direction: column;
+
+        text-align: center;
+
+        padding-top: 140px;
+      }
+
+      .left h1 {
+        font-size: 48px;
+
+        line-height: 60px;
+      }
+
+      .feature-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      header {
+        padding: 20px;
+
+        flex-direction: column;
+
+        gap: 15px;
+      }
+
+      nav {
+        flex-wrap: wrap;
+
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .feature-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .left h1 {
+        font-size: 38px;
+
+        line-height: 50px;
+      }
+
+      .buttons {
+        justify-content: center;
+      }
+
+      .buttons a {
+        width: 100%;
+
+        text-align: center;
+      }
+    }
+  </style>
+  <script>
+    // Send the server-managed login session cookie with API requests.
+    (function () {
+      const nativeFetchWithSession = window.fetch.bind(window);
+      const apiBase = window.location.origin;
+      window.fetch = async (input, init = {}) => {
+        const method = String(init.method || "GET").toUpperCase();
+        const options = { ...init, credentials: "include" };
+        const normalizedInput = typeof input === "string"
+          ? input.replace("http://localhost:8080", apiBase)
+          : input;
+        if (!["GET", "HEAD", "OPTIONS"].includes(method)) {
+          const csrfResponse = await nativeFetchWithSession(`${apiBase}/api/csrf`, {
+            method: "GET", credentials: "include"
+          });
+          if (!csrfResponse.ok) throw new Error("Unable to obtain CSRF token.");
+          const csrf = await csrfResponse.json();
+          const headers = new Headers(init.headers || {});
+          headers.set(csrf.headerName || "X-XSRF-TOKEN", csrf.token);
+          options.headers = headers;
+        }
+        return nativeFetchWithSession(normalizedInput, options);
+      };
+    })();
+  </script>
+
+  <style>
+    #voteSuccessNotice {
+      position: fixed;
+      top: 92px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2000;
+      width: min(92%, 620px);
+      padding: 14px 20px;
+      border: 1px solid #86efac;
+      border-radius: 12px;
+      background: #f0fdf4;
+      color: #166534;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+      text-align: center;
+      font-weight: 600;
+    }
+  </style>
+
+
+  <style>
+    /* Voter account dropdown */
+    .profile-menu {
+      position: relative;
+      margin-left: 8px;
+      color: #fff;
+    }
+
+    .profile-menu summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: 250px;
+      padding: 7px 15px 7px 8px;
+      border: 1px solid rgba(255, 255, 255, .30);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .10);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      transition: background .25s ease, color .25s ease, border-color .25s ease,
+                  box-shadow .25s ease, transform .25s ease;
+      user-select: none;
+    }
+
+    .profile-menu summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .profile-menu summary::after {
+      content: "▾";
+      margin-left: 3px;
+      color: #ffd700;
+      font-size: 15px;
+      transition: transform .25s ease;
+    }
+
+    .profile-menu:hover summary,
+    .profile-menu[open] summary {
+      background: linear-gradient(135deg, #ffd700, #ffb703);
+      border-color: #ffe680;
+      color: #172554;
+      box-shadow: 0 7px 20px rgba(255, 193, 7, .28);
+      transform: translateY(-2px);
+    }
+
+    .profile-menu:hover summary::after,
+    .profile-menu[open] summary::after {
+      color: #172554;
+    }
+
+    .profile-menu[open] summary::after {
+      transform: rotate(180deg);
+    }
+
+    .profile-menu summary:focus-visible,
+    .profile-popover a:focus-visible {
+      outline: 3px solid #93c5fd;
+      outline-offset: 4px;
+    }
+
+    .profile-avatar {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      display: inline-grid;
+      place-items: center;
+      border: 2px solid rgba(255, 255, 255, .85);
+      border-radius: 50%;
+      background: linear-gradient(135deg, #eff6ff, #bfdbfe);
+      color: #17365d;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .profile-menu:hover .profile-avatar,
+    .profile-menu[open] .profile-avatar {
+      border-color: #172554;
+    }
+
+    .profile-popover {
+      position: absolute;
+      top: calc(100% + 12px);
+      right: 0;
+      z-index: 1100;
+      width: 250px;
+      padding: 17px;
+      border: 1px solid #e2e8f0;
+      border-radius: 15px;
+      background: #fff;
+      color: #172554;
+      box-shadow: 0 16px 40px rgba(2, 12, 40, .28);
+      animation: profileDropIn .18s ease-out;
+    }
+
+    .profile-popover::before {
+      content: "";
+      position: absolute;
+      top: -7px;
+      right: 22px;
+      width: 13px;
+      height: 13px;
+      background: #fff;
+      border-top: 1px solid #e2e8f0;
+      border-left: 1px solid #e2e8f0;
+      transform: rotate(45deg);
+    }
+
+    .profile-popover strong {
+      display: block;
+      margin-bottom: 9px;
+      color: #0f2f62;
+      font-size: 16px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .profile-popover p {
+      margin: 6px 0;
+      color: #64748b;
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .profile-popover a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      margin-top: 14px;
+      padding: 11px 14px;
+      border: 1px solid #fecaca;
+      border-radius: 9px;
+      background: #fff1f2;
+      color: #be123c;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: background .2s ease, color .2s ease, border-color .2s ease,
+                  box-shadow .2s ease, transform .2s ease;
+    }
+
+    .profile-popover a::before {
+      content: "↪";
+      font-size: 17px;
+      line-height: 1;
+    }
+
+    .profile-popover a:hover {
+      border-color: #dc2626;
+      background: linear-gradient(135deg, #dc2626, #991b1b);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(220, 38, 38, .25);
+      transform: translateY(-2px);
+    }
+
+    .profile-popover a:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    @keyframes profileDropIn {
+      from { opacity: 0; transform: translateY(-6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .voter-summary {
+      width: min(1100px, 92%);
+      margin: -24px auto 48px;
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 14px;
+    }
+
+    .voter-summary-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, .08);
+      min-width: 0;
+    }
+
+    .voter-summary-card small {
+      color: #64748b;
+      display: block;
+      margin-bottom: 7px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+    }
+
+    .voter-summary-card strong {
+      color: #102d50;
+      font-size: 16px;
+      overflow-wrap: anywhere;
+    }
+
+    .voter-summary-card .sub {
+      display: block;
+      color: #64748b;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    .status-pill {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .status-pill.ok {
+      background: #ecfdf5;
+      color: #047857;
+    }
+
+    .status-pill.warn {
+      background: #fffbeb;
+      color: #b45309;
+    }
+
+    @media (max-width: 760px) {
+      .voter-summary {
+        grid-template-columns: 1fr;
+        margin-top: -12px;
+      }
+
+      .profile-popover {
+        right: -8px;
+        width: min(250px, calc(100vw - 32px));
+      }
+    }
+  </style>
+
+
+<style id="professional-full-page-theme">
+:root{--navy:#071a3a;--blue:#1d4ed8;--gold:#fbbf24;--ink:#10213d;--muted:#64748b}
+body{background:radial-gradient(circle at 12% 15%,rgba(59,130,246,.25),transparent 30%),radial-gradient(circle at 88% 28%,rgba(250,204,21,.12),transparent 25%),linear-gradient(135deg,#07152f,#102f68 52%,#1d4ed8);background-attachment:fixed}
+header{padding:15px clamp(18px,5vw,70px);background:rgba(5,17,43,.9);border-bottom:1px solid rgba(255,255,255,.12);backdrop-filter:blur(18px)}
+.logo{color:#fff;letter-spacing:.04em;font-size:clamp(21px,2.3vw,32px)}
+.logo span{color:#facc15}
+nav{align-items:center;gap:clamp(5px,1vw,14px)}
+nav>a{position:relative;color:#eaf1ff;font-size:14px;font-weight:600;padding:10px 13px;border:1px solid transparent;border-radius:10px;transition:.22s}
+nav>a:hover{color:#07152f;background:linear-gradient(135deg,#fde68a,#fbbf24);border-color:#fff7d6;box-shadow:0 7px 18px rgba(251,191,36,.25);transform:translateY(-2px)}
+nav>a:focus-visible,.buttons a:focus-visible,.profile-menu summary:focus-visible,.profile-popover a:focus-visible{outline:3px solid #bfdbfe;outline-offset:3px}
+.hero{max-width:1440px;margin:auto;min-height:610px;padding:165px clamp(22px,6vw,90px) 100px}
+.left h1{font-size:clamp(40px,5vw,66px);line-height:1.15;letter-spacing:-.035em;text-shadow:0 5px 24px #0003}
+.left h1 span{color:#facc15}.left p{max-width:650px;color:#e0eaff;font-size:clamp(16px,1.5vw,20px);line-height:1.8}
+#welcomeUser{display:inline-flex;max-width:100%;padding:12px 19px;border:1px solid #fde68a70;border-radius:14px;background:#ffffff1a;color:#fde68a;font-size:clamp(19px,2vw,27px);box-shadow:0 10px 28px #0002;overflow-wrap:anywhere}
+.buttons a.vote{display:inline-flex;align-items:center;justify-content:center;min-width:180px;border:1px solid #ffffff55;background:linear-gradient(135deg,#16a34a,#047857);box-shadow:0 10px 24px #04785748}
+.buttons a.vote:hover{background:linear-gradient(135deg,#22c55e,#059669);box-shadow:0 14px 30px #04785760}
+.right img{border:5px solid #ffffff29;box-shadow:0 24px 60px #0006}
+.profile-menu{margin-left:5px;flex:0 0 auto}
+.profile-menu summary{min-height:48px;max-width:270px;padding:6px 13px 6px 7px;border:1px solid #ffffff40;border-radius:999px;background:linear-gradient(135deg,#ffffff24,#ffffff0f);box-shadow:inset 0 1px 0 #ffffff20}
+#navVoterName{display:inline-block;max-width:165px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-menu summary::after{content:"⌄";margin-left:3px;color:#facc15;transition:transform .25s}
+.profile-menu:hover summary,.profile-menu[open] summary{background:linear-gradient(135deg,#fde68a,#f59e0b);border-color:#fef3c7;color:#172554;box-shadow:0 9px 25px #f59e0b55;transform:translateY(-2px)}
+.profile-menu[open] summary::after{transform:rotate(180deg);color:#172554}
+.profile-avatar{width:35px;height:35px;flex-basis:35px;border:2px solid white;background:linear-gradient(135deg,#eff6ff,#93c5fd);color:#12346b;box-shadow:0 2px 8px #0003}
+.profile-popover{width:285px;padding:20px;border:1px solid #dbeafe;border-radius:17px;background:linear-gradient(180deg,#fff,#f8fbff);box-shadow:0 22px 55px #020c4057}
+.profile-popover strong{display:block;padding-bottom:11px;border-bottom:1px solid #e5edf8;color:#102d59;font-size:17px}
+.profile-popover p{margin:8px 0;padding:7px 9px;border-radius:8px;background:#f1f5f9;color:#475569;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+.profile-popover p:last-of-type{background:#eff6ff;color:#1d4ed8}
+.profile-popover a.signout-link{display:flex;align-items:center;justify-content:center;min-height:43px;margin-top:16px;border:1px solid #fecaca;border-radius:10px;background:#fff1f2;color:#b91c1c;font-weight:700;text-decoration:none;transition:.2s}
+.profile-popover a.signout-link:hover{border-color:#991b1b;background:linear-gradient(135deg,#ef4444,#991b1b);color:#fff;box-shadow:0 8px 20px #b91c1c40;transform:translateY(-2px)}
+.voter-summary{width:min(1180px,90%);margin:-35px auto 65px;grid-template-columns:1.35fr 1fr 1fr;gap:20px}
+.voter-summary-card{position:relative;isolation:isolate;min-height:160px;padding:25px 24px;overflow:hidden;border:1px solid #ffffffb3;border-radius:20px;background:linear-gradient(145deg,#fff,#f2f7ff);box-shadow:0 18px 42px #020c402e;transition:transform .25s,box-shadow .25s}
+.voter-summary-card:before{content:"";position:absolute;z-index:-1;top:-42px;right:-35px;width:125px;height:125px;border-radius:50%;background:#3b82f614}
+.voter-summary-card:hover{transform:translateY(-7px);box-shadow:0 24px 48px #020c403d}
+.voter-summary-card:first-child{border-top:4px solid #2563eb}.voter-summary-card:nth-child(2){border-top:4px solid #0d9488}.voter-summary-card:nth-child(3){border-top:4px solid #d97706}
+.voter-summary-card small{color:#64748b;font-size:11px;font-weight:800;letter-spacing:.12em}
+.voter-summary-card strong{display:block;margin-top:7px;color:#102d59;font-size:clamp(17px,1.5vw,21px);font-weight:800;line-height:1.45}
+.voter-summary-card .sub{color:#64748b;font-size:12px;line-height:1.6}
+.status-pill{margin-top:8px;padding:7px 12px;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;font-weight:800}
+.status-pill.ok{border-color:#a7f3d0;background:#ecfdf5;color:#047857}.status-pill.warn{border-color:#fde68a;background:#fffbeb;color:#b45309}
+.features{max-width:1440px;margin:auto;padding:65px clamp(22px,6vw,90px) 80px}
+.features h2{font-size:clamp(30px,4vw,43px);font-weight:800;letter-spacing:-.025em;text-shadow:0 4px 18px #0003}
+.feature-card{min-height:205px;border:1px solid #ffffff33;background:linear-gradient(145deg,#ffffff29,#ffffff12);box-shadow:0 14px 35px #0003}
+.feature-card:hover{border-color:#fde68a8c;background:linear-gradient(145deg,#ffffff3b,#ffffff1c);box-shadow:0 20px 42px #0004}
+.feature-card h3{color:#fde68a}.feature-card p{color:#e5edff}
+footer{border-top:1px solid #ffffff20;background:rgba(3,12,32,.94);padding:38px 20px}footer h3{color:#fde68a}footer p{color:#cbd5e1}
+#voteSuccessNotice{border-left:5px solid #16a34a;border-radius:14px;box-shadow:0 15px 40px #020c4038}
+@media(max-width:1100px){header{position:sticky;flex-direction:column;gap:13px;padding:14px 18px}.hero{padding-top:65px}nav{justify-content:center;flex-wrap:wrap}}
+@media(max-width:760px){.hero{padding:55px 22px 75px}.voter-summary{width:min(520px,92%);grid-template-columns:1fr;margin:0 auto 45px}.voter-summary-card{min-height:135px}.profile-popover{right:0;width:min(285px,calc(100vw - 28px))}nav>a{font-size:13px;padding:8px 10px}}
+@media(max-width:480px){.logo{font-size:20px}nav{gap:5px}.profile-menu{margin:4px 0 0}#navVoterName{max-width:125px}.buttons a{width:100%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+
+</head>
+
+<body>
+  <header>
+    <div class="logo">🗳 <span>ONLINE VOTING</span></div>
+
+    <nav>
+      <a href="home.html">🏠 Home</a>
+
+      <a href="vote_result.html">📊 Result</a>
+
+      <a href="winner.html">🏆 Winner</a>
+
+      <a href="view_vote.html">👤 My Vote</a>
+
+      <a href="contact_page.html">👤 Contact Us</a>
+
+      <details class="profile-menu" id="profileMenu" hidden>
+        <summary><span class="profile-avatar" id="profileInitials">V</span><span id="navVoterName">My account</span>
+        </summary>
+        <div class="profile-popover">
+          <strong id="popoverVoterName">Voter</strong>
+          <p id="popoverVoterId">Voter ID</p>
+          <p id="popoverApproval">Account status</p>
+          <a href="#" class="signout-link" onclick="logout(); return false;" aria-label="Sign out of your voter account">Sign out</a>
+        </div>
+      </details>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <div class="left">
+      <h1>
+        Vote
+
+        <span>Securely</span>
+
+        From Anywhere
+      </h1>
+
+      <p>
+        A secure, transparent and easy-to-use online voting platform. Cast
+        your vote confidently and view the results instantly.
+      </p>
+
+      <div id="welcomeUser" aria-live="polite">👋 Welcome</div>
+
+      <div class="buttons">
+        <a href="vote_page.html" class="vote"> 🗳 Vote Now </a>
+      </div>
+    </div>
+
+    <div class="right">
+      <img src="images/election.jpg" alt="Election" />
+    </div>
+  </section>
+
+  <section class="voter-summary" aria-label="Your voter account summary">
+    <div class="voter-summary-card">
+      <small>Authenticated voter</small>
+      <strong id="dashboardVoterName">Loading your profile…</strong>
+      <span class="sub" id="dashboardVoterId">Voter ID: loading</span>
+    </div>
+    <div class="voter-summary-card">
+      <small>Registration status</small>
+      <span class="status-pill" id="dashboardApproval">Checking…</span>
+      <span class="sub" id="dashboardEligibility">Eligibility is verified by the server.</span>
+    </div>
+    <div class="voter-summary-card">
+      <small>Election participation</small>
+      <span class="status-pill" id="dashboardVoteStatus">Checking…</span>
+      <span class="sub">Your selected candidate is not shown here.</span>
+    </div>
+  </section>
+
+  <section class="features">
+    <h2>✨ Why Choose Our System?</h2>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h3>🔒 Secure</h3>
+
+        <p>Encrypted voting system for every voter.</p>
+      </div>
+
+      <div class="feature-card">
+        <h3>⚡ Fast</h3>
+
+        <p>Vote within seconds using an easy interface.</p>
+      </div>
+
+      <div class="feature-card">
+        <h3>📊 Transparent</h3>
+
+        <p>Live election result with accurate counting.</p>
+      </div>
+
+      <div class="feature-card">
+        <h3>🌐 Anywhere</h3>
+
+        <p>Vote from any location with internet access.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <h3>ONLINE VOTING SYSTEM</h3>
+
+    <p>Developed using HTML, CSS, JavaScript, Spring Boot & MySQL</p>
+  </footer>
+  <script>
+    // ================= AUTHENTICATED VOTER PROFILE =================
+
+    let voterHasVoted = false;
+
+    async function verifyVoterSession() {
+      try {
+        const response = await fetch("/api/session");
+        if (!response.ok) throw new Error("No authenticated session");
+        const session = await response.json();
+        if (session.role !== "ROLE_VOTER") throw new Error("Voter login required");
+
+        const fullName = session.fullName || "Voter";
+        const voterId = session.voterId || "Not available";
+        const initials = fullName.trim().split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join("").toUpperCase() || "V";
+        document.getElementById("welcomeUser").textContent = "👋 Welcome, " + fullName;
+        document.getElementById("dashboardVoterName").textContent = fullName;
+        document.getElementById("dashboardVoterId").textContent = "Voter ID: " + voterId;
+        document.getElementById("navVoterName").textContent = fullName;
+        document.getElementById("popoverVoterName").textContent = fullName;
+        document.getElementById("popoverVoterId").textContent = "Voter ID: " + voterId;
+        document.getElementById("profileInitials").textContent = initials;
+        document.getElementById("profileMenu").hidden = false;
+
+        const approval = (session.approvalStatus || "UNKNOWN").toUpperCase();
+        const approvalNode = document.getElementById("dashboardApproval");
+        approvalNode.textContent = approval;
+        approvalNode.className = "status-pill " + (approval === "APPROVED" ? "ok" : "warn");
+        document.getElementById("popoverApproval").textContent = "Registration: " + approval;
+        document.getElementById("dashboardEligibility").textContent = session.eligible ? "Eligible voter account" : "Eligibility requires administrator verification";
+
+        voterHasVoted = Boolean(session.hasVoted);
+        const voteNode = document.getElementById("dashboardVoteStatus");
+        voteNode.textContent = voterHasVoted ? "Vote recorded" : "Not yet voted";
+        voteNode.className = "status-pill " + (voterHasVoted ? "ok" : "warn");
+        if (voterHasVoted) {
+          document.querySelectorAll(".vote").forEach(button => {
+            button.textContent = "✓ Vote Recorded";
+            button.setAttribute("aria-disabled", "true");
+            button.style.pointerEvents = "none";
+            button.style.opacity = ".65";
+          });
+        }
+      } catch (error) {
+        localStorage.removeItem("voterId");
+        alert("Please login with an approved voter account.");
+        window.location.replace("./login.html");
+      }
+    }
+    verifyVoterSession();
+
+    // ================= LOGOUT =================
+
+    async function logout() {
+      if (!confirm("Do you want to logout?")) return;
+
+      try {
+        await fetch("http://localhost:8080/api/logout", {
+          method: "POST"
+        });
+      } catch (error) {
+        console.warn("Server logout request failed:", error);
+      } finally {
+        localStorage.removeItem("voterId");
+        window.location.replace("./index.html");
+      }
+    }
+
+    // ================= ELECTION STATUS =================
+
+    async function loadElectionStatus() {
+      try {
+        const response = await fetch(
+          "http://localhost:8080/api/election/status",
+        );
+
+        const status = await response.text();
+
+        const voteButtons = document.querySelectorAll(".vote");
+
+        if (status == "false") {
+          voteButtons.forEach((btn) => {
+            btn.textContent = "🔒 Election Closed";
+            btn.style.pointerEvents = "none";
+            btn.style.opacity = "0.5";
+          });
+        } else if (voterHasVoted) {
+          voteButtons.forEach((btn) => {
+            btn.textContent = "✓ Vote Recorded";
+            btn.setAttribute("aria-disabled", "true");
+            btn.style.pointerEvents = "none";
+            btn.style.opacity = "0.65";
+          });
+        } else {
+          voteButtons.forEach((btn) => {
+            btn.textContent = "🗳 Vote Now";
+            btn.removeAttribute("aria-disabled");
+            btn.style.pointerEvents = "auto";
+            btn.style.opacity = "1";
+          });
+        }
+      } catch (error) {
+        console.log(error);
+      }
+    }
+
+    // ================= HERO IMAGE ANIMATION =================
+
+    const heroImage = document.querySelector(".right img");
+
+    setInterval(() => {
+      heroImage.style.transform = "translateY(-10px)";
+
+      setTimeout(() => {
+        heroImage.style.transform = "translateY(0px)";
+      }, 800);
+    }, 2000);
+
+    // ================= FEATURE CARD ANIMATION =================
+
+    const cards = document.querySelectorAll(".feature-card");
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = "1";
+
+          entry.target.style.transform = "translateY(0px)";
+        }
+      });
+    });
+
+    cards.forEach((card) => {
+      card.style.opacity = "0";
+
+      card.style.transform = "translateY(50px)";
+
+      card.style.transition = ".8s";
+
+      observer.observe(card);
+    });
+
+    // ================= AUTO REFRESH =================
+
+    loadElectionStatus();
+
+    setInterval(loadElectionStatus, 10000);
+  </script>
+
+  <script>
+    (() => {
+      const notice = sessionStorage.getItem("voteSuccessNotice");
+      if (!notice) return;
+      sessionStorage.removeItem("voteSuccessNotice");
+      const banner = document.createElement("div");
+      banner.id = "voteSuccessNotice";
+      banner.setAttribute("role", "status");
+      banner.setAttribute("aria-live", "polite");
+      banner.textContent = "✓ " + notice;
+      document.body.appendChild(banner);
+      window.setTimeout(() => banner.remove(), 6000);
+    })();
+  </script>
+
+</body>
+
+</html>
